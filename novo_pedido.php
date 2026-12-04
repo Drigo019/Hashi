@@ -17,7 +17,7 @@ $conn->set_charset("utf8mb4");
 // BUSCAR PRODUTOS
 // =====================================================
 
-$sql = "SELECT id_produto, nome, valor, categoria FROM produtos ORDER BY nome ASC";
+$sql = "SELECT id_produto, nome, valor, categoria FROM produtos WHERE ativo = 1 ORDER BY nome ASC";
 $resultado = $conn->query($sql);
 
 if (!$resultado) {
@@ -152,64 +152,64 @@ while ($produto = $resultado->fetch_assoc()) {
                 style="overflow-y: auto; height: 100vh;">
 
                 <?php foreach ($categorias as $categoria => $titulo) { ?>
+                    <div style="border: 1px solid; margin-top: 20px;">
+                        <div style="border: 7px solid; margin: 8px;">
 
-                    <div style="border: 1px solid; margin-top: 8px;">
+                            <div class="categoria">
 
-                        <div class="categoria">
+                                <h1 style="color: red;">
+                                    <?= htmlspecialchars($titulo) ?>:
+                                </h1>
 
-                            <h2>
-                                <?= htmlspecialchars($titulo) ?>:
-                            </h2>
+                                <div class="carrinho_container">
 
-                            <div class="carrinho_container">
+                                    <?php if (!empty($produtosPorCategoria[$categoria])) { ?>
 
-                                <?php if (!empty($produtosPorCategoria[$categoria])) { ?>
+                                        <?php foreach ($produtosPorCategoria[$categoria] as $produto) { ?>
 
-                                    <?php foreach ($produtosPorCategoria[$categoria] as $produto) { ?>
+                                            <div class="produto">
 
-                                        <div class="produto">
+                                                <strong>
+                                                    <?= htmlspecialchars($produto['nome']) ?>
+                                                </strong>
 
-                                            <strong>
-                                                <?= htmlspecialchars($produto['nome']) ?>
-                                            </strong>
+                                                <br>
 
-                                            <br>
+                                                R$
+                                                <?= number_format($produto['valor'], 2, ',', '.') ?>
 
-                                            R$
-                                            <?= number_format($produto['valor'], 2, ',', '.') ?>
+                                                <br>
 
-                                            <br>
+                                                <button type="button"
+                                                    class="btn_adicionar"
+                                                    onclick='abrir_popup_produto(
+                                                    <?= (int)$produto["id_produto"] ?>,
+                                                    <?= json_encode($produto["nome"], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) ?>,
+                                                    <?= json_encode((float)$produto["valor"]) ?>
+                                                )'>
 
-                                            <button type="button"
-                                                class="btn_adicionar"
-                                                onclick='abrir_popup_produto(
-                                                <?= (int)$produto["id_produto"] ?>,
-                                                <?= json_encode($produto["nome"], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) ?>,
-                                                <?= json_encode((float)$produto["valor"]) ?>
-                                            )'>
+                                                    Adicionar
 
-                                                Adicionar
+                                                </button>
 
-                                            </button>
+                                            </div>
 
+                                        <?php } ?>
+
+                                    <?php } else { ?>
+
+                                        <div style="width: 100%; padding: 20px;">
+                                            Nenhum produto cadastrado.
                                         </div>
 
                                     <?php } ?>
 
-                                <?php } else { ?>
-
-                                    <div style="width: 100%; padding: 20px;">
-                                        Nenhum produto cadastrado.
-                                    </div>
-
-                                <?php } ?>
+                                </div>
 
                             </div>
 
                         </div>
-
                     </div>
-
                 <?php } ?>
 
             </div>

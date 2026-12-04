@@ -237,7 +237,7 @@
     });
 
 
-    function imprimirFechamento() {
-        window.print();
-    }
+        function imprimirFechamento() {
+            window.print();
+        }
 </script>

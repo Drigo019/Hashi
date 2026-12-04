@@ -174,7 +174,7 @@ while ($linha_pagamento = mysqli_fetch_assoc($resultado_pagamentos)) {
             <tr><td>R$ <?= number_format($pagamentos['pix'], 2, ',', '.'); ?></td><td>R$ <?= number_format($pagamentos['ifood'], 2, ',', '.'); ?></td></tr>
             <tr><th>Fiado:</th><th>Total:</th></tr>
             <tr><td>R$ <?= number_format($pagamentos['fiado'], 2, ',', '.'); ?></td><td>R$ <?= number_format($total_periodo, 2, ',', '.'); ?></td></tr>
-            <tr><th colspan="2"><button type="button" class="btn_imprimir" onclick="imprimirFechamento()">Imprimir</button></th></tr>
+            <tr><th colspan="2"><button type="button" class="btn_imprimir" onclick="window.location.href='imprimir_fechamento.php?periodo=<?= urlencode($periodo); ?>'"> Imprimir </button></th></tr>
         </table>
     </div>
 </div>

@@ -93,16 +93,19 @@
                             </th>
                         </tr>
                         <?php
-                        $sql = "
-                            SELECT p.id_produto, p.nome, p.valor, p.categoria
-                            FROM produtos p
-                            ORDER BY p.id_produto ASC
-                        ";
-                        $resultado = mysqli_query( $conexao, $sql );
-                        if (!$resultado) {
-                            die("Erro na consulta: ". mysqli_error($conexao));
-                        }
-                        while ($linha =mysqli_fetch_assoc($resultado)) {
+                            $sql = "
+                                SELECT p.id_produto, p.nome, p.valor, p.categoria
+                                FROM produtos p
+                                WHERE p.ativo = 1
+                                ORDER BY p.nome ASC
+                            ";
+
+                            $resultado = mysqli_query($conexao, $sql);
+
+                            if (!$resultado) {
+                                die("Erro na consulta: " . mysqli_error($conexao));
+                            }
+                            while ($linha =mysqli_fetch_assoc($resultado)) {
                         ?>
                             <!-- LINHA DO PEDIDO -->
                             <tr class="">
