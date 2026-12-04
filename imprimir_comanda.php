@@ -782,7 +782,7 @@ function escapar($valor)
 
         body {
 
-            margin: 0;
+            margin: 10px;
 
             padding: 15px;
 
