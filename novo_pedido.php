@@ -76,7 +76,9 @@ while ($produto = $resultado->fetch_assoc()) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Novo Pedido</title>
+
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/png" href="icons/logo.png">
 </head>
@@ -246,7 +248,7 @@ while ($produto = $resultado->fetch_assoc()) {
 
                     <tr>
                         <td colspan="2" style="text-align: center;">
-                            <h2>Dados do cliente:</h2>
+                            <h3>Dados do cliente:</h3>
                         </td>
                     </tr>
 
@@ -291,7 +293,7 @@ while ($produto = $resultado->fetch_assoc()) {
 
                     <tr>
                         <td colspan="2">
-                            <h2>Envio do pedido:</h2>
+                            <h3>Envio do pedido:</h3>
                         </td>
                     </tr>
 
@@ -465,16 +467,46 @@ while ($produto = $resultado->fetch_assoc()) {
 
                     <table align="center">
 
+                        <tr>
+                            <td colspan="2">
+                                <h3>Pagamento:</h3>
+                            </td>
+                        </tr>
+
                         <!-- TAXA DE ENTREGA -->
-                                <input type="hidden"
-                                       id="taxa_entrega_visivel"
-                                       value="0,00"
-                                       style="font-size: 20px;"
-                                       readonly>
-                                <input type="hidden"
-                                       name="taxa_entrega"
-                                       id="taxa_entrega_hidden"
-                                       value="0.00">
+
+                        <input type="hidden"
+                               id="taxa_entrega_visivel"
+                               value="0,00">
+
+                        <input type="hidden"
+                               name="taxa_entrega"
+                               id="taxa_entrega_hidden"
+                               value="0.00">
+
+                        <!-- DESCONTO -->
+
+                        <tr>
+                            <td class="td_pedido">
+                                Desconto: R$
+                            </td>
+
+                            <td class="td_pedido">
+
+                                <input
+                                    type="number"
+                                    id="desconto"
+                                    name="desconto"
+                                    value="0"
+                                    min="0"
+                                    step="0.01"
+                                    oninput="atualizarCarrinho()"
+                                    style="font-size: 20px;"
+                                >
+
+                            </td>
+                        </tr>
+
                         <!-- TOTAL -->
 
                         <tr>
@@ -495,6 +527,8 @@ while ($produto = $resultado->fetch_assoc()) {
 
                             </td>
                         </tr>
+
+                        <!-- FORMA DE PAGAMENTO -->
 
                         <tr>
                             <td class="td_pedido">
@@ -519,6 +553,8 @@ while ($produto = $resultado->fetch_assoc()) {
                             </td>
                         </tr>
 
+                        <!-- OBSERVAÇÃO -->
+
                         <tr>
                             <td class="td_pedido">
                                 Observação:
@@ -533,6 +569,8 @@ while ($produto = $resultado->fetch_assoc()) {
 
                             </td>
                         </tr>
+
+                        <!-- BOTÃO -->
 
                         <tr>
                             <td colspan="2" style="text-align: center;">
@@ -628,7 +666,6 @@ while ($produto = $resultado->fetch_assoc()) {
 // CONFIGURAÇÃO DA TAXA DE ENTREGA
 // =====================================================
 
-// Altere aqui o valor da taxa
 const TAXA_ENTREGA = 6.00;
 
 // =====================================================
@@ -638,6 +675,14 @@ const TAXA_ENTREGA = 6.00;
 let carrinho = [];
 
 let produtoSelecionado = null;
+
+// =====================================================
+// FUNÇÃO PARA FORMATAR VALORES
+// =====================================================
+
+function formatarMoeda(valor) {
+    return Number(valor).toFixed(2).replace(".", ",");
+}
 
 // =====================================================
 // ABRIR POPUP
@@ -656,7 +701,7 @@ function abrir_popup_produto(id_produto, nome, valor) {
     document.getElementById("nome_produto").textContent = nome;
 
     document.getElementById("valor_produto").textContent =
-        Number(valor).toFixed(2);
+        formatarMoeda(valor);
 
     document.getElementById("quantidade").value = 1;
 
@@ -688,7 +733,8 @@ function confirmarAdicao() {
     }
 
     const quantidade = parseInt(
-        document.getElementById("quantidade").value
+        document.getElementById("quantidade").value,
+        10
     );
 
     const observacao = document
@@ -787,6 +833,8 @@ function atualizarCarrinho() {
 
     let subtotalProdutos = 0;
 
+    // ATUALIZAR PRODUTOS DO CARRINHO
+
     carrinho.forEach((item, index) => {
 
         const div = document.createElement("div");
@@ -798,33 +846,25 @@ function atualizarCarrinho() {
         const texto = document.createElement("span");
 
         texto.textContent =
-            `${item.nome} (x${item.qtd}) - R$ ${subtotal.toFixed(2).replace(".", ",")}`;
+            `${item.nome} (x${item.qtd}) - R$ ${formatarMoeda(subtotal)}`;
 
         div.appendChild(texto);
-
-        // Observação individual
 
         if (item.obs_produto !== "") {
 
             const observacao = document.createElement("div");
 
-            observacao.textContent =
-                "Obs: " + item.obs_produto;
+            observacao.textContent = "Obs: " + item.obs_produto;
 
             div.appendChild(observacao);
 
         }
 
-        // Botão remover
-
         const botao = document.createElement("button");
 
         botao.type = "button";
-
         botao.textContent = "❌";
-
         botao.style.height = "35px";
-
         botao.style.width = "35px";
 
         botao.addEventListener("click", () => removerItem(index));
@@ -835,38 +875,47 @@ function atualizarCarrinho() {
 
     });
 
-    // =================================================
-    // CALCULAR TAXA DE ENTREGA
-    // =================================================
+    // TAXA DE ENTREGA
 
     const tipoEntrega = document.getElementById("tipo_entrega").value;
 
-    let taxaEntrega = 0;
+    const taxaEntrega = tipoEntrega === "entregar" ? TAXA_ENTREGA : 0;
 
-    if (tipoEntrega === "entregar") {
+    // DESCONTO
 
-        taxaEntrega = TAXA_ENTREGA;
+    const campoDesconto = document.getElementById("desconto");
 
+    let desconto = parseFloat(campoDesconto.value);
+
+    if (!Number.isFinite(desconto) || desconto < 0) {
+        desconto = 0;
     }
 
-    // =================================================
-    // CALCULAR TOTAL FINAL
-    // =================================================
+    // LIMITAR DESCONTO AO SUBTOTAL
 
-    const total = subtotalProdutos + taxaEntrega;
+    const descontoAplicado = Math.min(desconto, subtotalProdutos);
 
-    // Exibir taxa de entrega
+    // CALCULAR TOTAL
+
+    const total = Math.max(
+        0,
+        subtotalProdutos + taxaEntrega - descontoAplicado
+    );
+
+    // ATUALIZAR TAXA DE ENTREGA
 
     document.getElementById("taxa_entrega_visivel").value =
-        taxaEntrega.toFixed(2).replace(".", ",");
+        formatarMoeda(taxaEntrega);
 
     document.getElementById("taxa_entrega_hidden").value =
         taxaEntrega.toFixed(2);
 
-    // Exibir total
+    // ATUALIZAR TOTAL VISÍVEL
 
     document.getElementById("total_visivel").value =
-        total.toFixed(2).replace(".", ",");
+        formatarMoeda(total);
+
+    // ATUALIZAR TOTAL ENVIADO AO PHP
 
     document.getElementById("total_hidden").value =
         total.toFixed(2);
@@ -887,11 +936,37 @@ function prepararEnvio() {
 
     }
 
-    // Atualiza os valores antes de enviar
+    // CALCULAR SUBTOTAL
+
+    let subtotalProdutos = 0;
+
+    carrinho.forEach(item => {
+        subtotalProdutos += item.preco * item.qtd;
+    });
+
+    // VALIDAR DESCONTO
+
+    const campoDesconto = document.getElementById("desconto");
+
+    let desconto = parseFloat(campoDesconto.value);
+
+    if (!Number.isFinite(desconto) || desconto < 0) {
+        desconto = 0;
+    }
+
+    if (desconto > subtotalProdutos) {
+        desconto = subtotalProdutos;
+    }
+
+    // NORMALIZAR DESCONTO NO ENVIO
+
+    campoDesconto.value = desconto.toFixed(2);
+
+    // ATUALIZAR TOTAL
 
     atualizarCarrinho();
 
-    // Texto da comanda
+    // TEXTO DA COMANDA
 
     const listaTexto = carrinho.map(item => {
 
@@ -901,16 +976,14 @@ function prepararEnvio() {
             `${item.nome} (x${item.qtd}) - R$ ${subtotal.toFixed(2)}`;
 
         if (item.obs_produto !== "") {
-
             texto += ` | Obs: ${item.obs_produto}`;
-
         }
 
         return texto;
 
     }).join("<br>");
 
-    // Produtos enviados ao PHP
+    // PRODUTOS ENVIADOS AO PHP
 
     const itens = carrinho.map(item => ({
 
@@ -989,8 +1062,6 @@ campoTelefoneCliente.addEventListener("input", function() {
 
                 opcaoCliente.appendChild(telefone);
 
-                // Selecionar cliente
-
                 opcaoCliente.addEventListener("click", function() {
 
                     campoTelefoneCliente.value = cliente.telefone;
@@ -1045,25 +1116,25 @@ function atualizar_entrega() {
 
         endereco.style.display = "table";
 
-        // Endereço obrigatório para entrega
-
         rua.required = true;
+
         numero.required = true;
+
         bairro.required = true;
 
     } else {
 
         endereco.style.display = "none";
 
-        // Endereço não obrigatório para retirada
-
         rua.required = false;
+
         numero.required = false;
+
         bairro.required = false;
 
     }
 
-    // Recalcular taxa e total automaticamente
+    // ATUALIZA O TOTAL QUANDO TROCAR ENTREGA/RETIRADA
 
     atualizarCarrinho();
 
@@ -1074,6 +1145,8 @@ function atualizar_entrega() {
 // =====================================================
 
 document.addEventListener("DOMContentLoaded", function() {
+
+    // ATUALIZAR ENTREGA E TOTAL INICIAL
 
     atualizar_entrega();
 
