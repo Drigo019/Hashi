@@ -94,6 +94,48 @@ while ($linha = mysqli_fetch_assoc($resultado_pagamentos)) {
         $pagamentos[$forma] += (float) $linha['total'];
     }
 }
+
+
+// =====================================================
+// QUANTIDADE DE PEDIDOS DE ENTREGA E RETIRADA
+// =====================================================
+
+$sql_quantidade = "
+    SELECT
+
+        SUM(
+            CASE
+                WHEN LOWER(TRIM(tipo_entrega)) IN ('entregar', 'entrega')
+                THEN 1
+                ELSE 0
+            END
+        ) AS quantidade_entrega,
+
+        SUM(
+            CASE
+                WHEN LOWER(TRIM(tipo_entrega)) = 'retirada'
+                THEN 1
+                ELSE 0
+            END
+        ) AS quantidade_retirada
+
+    FROM vendas
+
+    WHERE $condicao_data
+    AND status = 'entregue'
+";
+
+$resultado_quantidade = mysqli_query($conexao, $sql_quantidade);
+
+if (!$resultado_quantidade) {
+    die("Erro ao contar pedidos: " . mysqli_error($conexao));
+}
+
+$dados_quantidade = mysqli_fetch_assoc($resultado_quantidade);
+
+$quantidade_entrega = (int) ($dados_quantidade['quantidade_entrega'] ?? 0);
+$quantidade_retirada = (int) ($dados_quantidade['quantidade_retirada'] ?? 0);
+
 ?>
 
 <!DOCTYPE html>
@@ -281,6 +323,30 @@ while ($linha = mysqli_fetch_assoc($resultado_pagamentos)) {
                 <td class="total">
                     R$ <?= number_format($total_periodo, 2, ',', '.'); ?>
                 </td>
+            </tr>
+
+            <!-- QUANTIDADE DE PEDIDOS -->
+
+            <tr>
+                <th>Pedidos de entrega:</th>
+                <th>Pedidos de retirada:</th>
+            </tr>
+
+            <tr>
+                <td class="total">
+                    <?= $quantidade_entrega; ?>
+                </td>
+
+                <td class="total">
+                    <?= $quantidade_retirada; ?>
+                </td>
+            </tr>
+
+            <tr>
+                <th colspan="2">
+                    Total de pedidos entregues:
+                    <?= $quantidade_entrega + $quantidade_retirada; ?>
+                </th>
             </tr>
 
         </table>
