@@ -1,3 +1,4 @@
+
 <?php
 require 'conexao.php';
 
@@ -19,7 +20,8 @@ switch ($periodo) {
         break;
 }
 
-$sql_total = "SELECT COALESCE(SUM(total), 0) AS total_periodo FROM vendas WHERE $condicao_data";
+$sql_total = "SELECT COALESCE(SUM(total), 0) AS total_periodo
+              FROM vendas WHERE $condicao_data";
 $resultado_total = mysqli_query($conexao, $sql_total);
 
 if (!$resultado_total) {
@@ -29,14 +31,23 @@ if (!$resultado_total) {
 $dados_total = mysqli_fetch_assoc($resultado_total);
 $total_periodo = (float) ($dados_total['total_periodo'] ?? 0);
 
-$sql_pagamentos = "SELECT forma_pagamento, SUM(total) AS total FROM vendas WHERE $condicao_data AND status = 'entregue' GROUP BY forma_pagamento";
+$sql_pagamentos = "SELECT forma_pagamento, SUM(total) AS total
+                   FROM vendas
+                   WHERE $condicao_data AND status = 'entregue'
+                   GROUP BY forma_pagamento";
 $resultado_pagamentos = mysqli_query($conexao, $sql_pagamentos);
 
 if (!$resultado_pagamentos) {
     die("Erro ao calcular pagamentos: " . mysqli_error($conexao));
 }
 
-$pagamentos = ['dinheiro' => 0, 'cartão' => 0, 'pix' => 0, 'ifood' => 0, 'fiado' => 0];
+$pagamentos = [
+    'dinheiro' => 0,
+    'cartão' => 0,
+    'pix' => 0,
+    'ifood' => 0,
+    'fiado' => 0
+];
 
 while ($linha_pagamento = mysqli_fetch_assoc($resultado_pagamentos)) {
     $forma = mb_strtolower(trim($linha_pagamento['forma_pagamento'] ?? ''), 'UTF-8');
@@ -48,6 +59,7 @@ while ($linha_pagamento = mysqli_fetch_assoc($resultado_pagamentos)) {
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -57,36 +69,65 @@ while ($linha_pagamento = mysqli_fetch_assoc($resultado_pagamentos)) {
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/png" href="icons/logo.png">
 </head>
+
 <body class="body">
+
 <div style="display:flex;">
     <div style="display:flex;">
+
         <div id="menu">
             <div id="inicio" align="center">
-                <button class="btn" onclick="window.location.href='inicio.php'"><img class="icons_menu" src="icons/casa.png"><div style="font-size:18px;">Início</div></button>
+                <button class="btn" onclick="window.location.href='inicio.php'">
+                    <img class="icons_menu" src="icons/casa.png">
+                    <div style="font-size:18px;">Início</div>
+                </button>
             </div>
+
             <div id="novo_pedido" align="center">
-                <button class="btn" onclick="window.location.href='novo_pedido.php'"><img class="icons_menu" src="icons/carrinho_adicionar.png"><div style="font-size:18px;">Novo Pedido</div></button>
+                <button class="btn" onclick="window.location.href='novo_pedido.php'">
+                    <img class="icons_menu" src="icons/carrinho_adicionar.png">
+                    <div style="font-size:18px;">Novo Pedido</div>
+                </button>
             </div>
+
             <div align="center">
-                <button class="btn" onclick="window.location.href='ver_pedidos.php'"><img class="icons_menu" src="icons/pedido.png"><div style="font-size:18px;">Ver Pedidos</div></button>
+                <button class="btn" onclick="window.location.href='ver_pedidos.php'">
+                    <img class="icons_menu" src="icons/pedido.png">
+                    <div style="font-size:18px;">Ver Pedidos</div>
+                </button>
             </div>
+
             <div align="center">
-                <button class="btn" onclick="window.location.href='produtos.php'"><img class="icons_menu" src="icons/prato.png"><div style="font-size:18px;">Pratos</div></button>
+                <button class="btn" onclick="window.location.href='produtos.php'">
+                    <img class="icons_menu" src="icons/prato.png">
+                    <div style="font-size:18px;">Pratos</div>
+                </button>
             </div>
+
             <div align="center">
-                <button class="btn" onclick="window.location.href=''"><img class="icons_menu" src="icons/"><div style="font-size:18px;">Cadastrar Fornecedor</div></button>
+                <button class="btn" onclick="window.location.href=''">
+                    <img class="icons_menu" src="icons/">
+                    <div style="font-size:18px;">Cadastrar Fornecedor</div>
+                </button>
             </div>
         </div>
+
         <div>
-            <button id="btn_menu" onclick="alternarDiv()"><img id="ico_menu" src="icons/seta_direita.png"></button>
+            <button id="btn_menu" onclick="alternarDiv()">
+                <img id="ico_menu" src="icons/seta_direita.png">
+            </button>
         </div>
+
         <div style="display:grid;">
+
             <div class="area_filtros" style="border:1px solid;width:98vw;height:20vh;">
                 <div style="display:flex;height:100%;margin-top:20px;">
+
                     <div style="width:30%;" align="center">
                         <input type="text" name="barra_pesquisa_pedidos" id="barra_pesquisa_pedidos">
                         <button id="btn_pesquisa_pedidos" onclick="pesquisarPedidos()">🔍</button>
                     </div>
+
                     <div id="botoes" align="center" style="width:30%;margin-top:2%;">
                         <div id="botoes_data">
                             <input type="button" value="Ontem" id="ontem" onclick="alterarPeriodo('ontem')">
@@ -94,16 +135,24 @@ while ($linha_pagamento = mysqli_fetch_assoc($resultado_pagamentos)) {
                             <button type="button" onclick="abrirPopup()">Fechamento</button>
                         </div>
                     </div>
+
                     <div style="width:27%;">
                         <div style="display:grid;height:100%;width:100%;" align="center">
-                            <label style="margin-top:10px;margin-bottom:-100px;font-size:30px;height:30px;">Total:</label>
-                            <div style="font-size:25px;" id="Total_dia">R$ <?= number_format($total_periodo, 2, ',', '.'); ?></div>
+                            <label style="margin-top:10px;margin-bottom:-100px;font-size:30px;height:30px;">
+                                Total:
+                            </label>
+                            <div style="font-size:25px;" id="Total_dia">
+                                R$ <?= number_format($total_periodo, 2, ',', '.'); ?>
+                            </div>
                         </div>
                     </div>
+
                 </div>
             </div>
+
             <div style="border:1px solid;width:98vw;height:80vh;">
                 <div id="area_tabela">
+
                     <table border="1" id="table_clientes">
                         <tr class="tr">
                             <th class="th_titulo">ID</th>
@@ -116,8 +165,23 @@ while ($linha_pagamento = mysqli_fetch_assoc($resultado_pagamentos)) {
                             <th class="th_titulo">Status</th>
                             <th class="th_titulo" colspan="2">Funções</th>
                         </tr>
+
                         <?php
-                        $sql = "SELECT v.id_venda, c.nome, c.telefone, v.total, v.forma_pagamento, v.tipo_entrega, v.data, v.status FROM vendas v JOIN clientes c ON c.id_cliente = v.id_cliente ORDER BY v.id_venda DESC";
+                        $sql = "
+                            SELECT
+                                v.id_venda,
+                                c.nome,
+                                c.telefone,
+                                v.total,
+                                v.forma_pagamento,
+                                v.tipo_entrega,
+                                v.data,
+                                v.status
+                            FROM vendas v
+                            JOIN clientes c ON c.id_cliente = v.id_cliente
+                            ORDER BY v.id_venda DESC
+                        ";
+
                         $resultado = mysqli_query($conexao, $sql);
 
                         if (!$resultado) {
@@ -128,14 +192,35 @@ while ($linha_pagamento = mysqli_fetch_assoc($resultado_pagamentos)) {
                             $status = $linha['status'] ?? 'criado';
                             $id_venda = (int) $linha['id_venda'];
                         ?>
+
                         <tr class="linha_pedido status-<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8'); ?>">
+
                             <td class="th"><?= $id_venda; ?></td>
-                            <td class="th"><?= htmlspecialchars($linha['nome'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td class="th"><?= htmlspecialchars($linha['telefone'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td class="th">R$ <?= number_format((float) $linha['total'], 2, ',', '.'); ?></td>
-                            <td class="th"><?= htmlspecialchars($linha['forma_pagamento'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td class="th"><?= !empty($linha['data']) ? date('d/m/Y H:i', strtotime($linha['data'])) : ''; ?></td>
-                            <td class="th"><?= htmlspecialchars($linha['tipo_entrega'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
+
+                            <td class="th">
+                                <?= htmlspecialchars($linha['nome'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+                            </td>
+
+                            <td class="th">
+                                <?= htmlspecialchars($linha['telefone'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+                            </td>
+
+                            <td class="th">
+                                R$ <?= number_format((float) $linha['total'], 2, ',', '.'); ?>
+                            </td>
+
+                            <td class="th">
+                                <?= htmlspecialchars($linha['forma_pagamento'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+                            </td>
+
+                            <td class="th">
+                                <?= !empty($linha['data']) ? date('d/m/Y H:i', strtotime($linha['data'])) : ''; ?>
+                            </td>
+
+                            <td class="th">
+                                <?= htmlspecialchars($linha['tipo_entrega'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+                            </td>
+
                             <td class="th">
                                 <select name="status" class="select_status" data-id="<?= $id_venda; ?>">
                                     <option value="criado" <?= $status == 'criado' ? 'selected' : ''; ?>>Criado</option>
@@ -146,142 +231,292 @@ while ($linha_pagamento = mysqli_fetch_assoc($resultado_pagamentos)) {
                                     <option value="entregue" <?= $status == 'entregue' ? 'selected' : ''; ?>>Entregue</option>
                                 </select>
                             </td>
+
                             <td class="th">
-                                <form method="POST" action="cancelar_pedido.php" onsubmit="return confirm('Tem certeza que deseja cancelar este pedido?');">
+                                <form method="POST"
+                                      action="cancelar_pedido.php"
+                                      onsubmit="return confirm('Tem certeza que deseja cancelar este pedido?');">
+
                                     <input type="hidden" name="id_venda" value="<?= $id_venda; ?>">
                                     <button class="btn_funcao" type="submit">❎</button>
                                 </form>
                             </td>
+
                             <td class="th">
-                                <button class="btn_funcao" type="button" onclick='popup_editar(<?= $id_venda; ?>,<?= json_encode($linha["nome"] ?? "", JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP); ?>,<?= json_encode($linha["telefone"] ?? "", JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP); ?>,<?= json_encode($linha["tipo_entrega"] ?? "", JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP); ?>,<?= json_encode((float) $linha["total"]); ?>)'>📄</button>
+                                <button
+                                    class="btn_funcao"
+                                    type="button"
+                                    onclick='popup_editar(
+                                        <?= $id_venda; ?>,
+                                        <?= json_encode($linha["nome"] ?? "", JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP); ?>,
+                                        <?= json_encode($linha["telefone"] ?? "", JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP); ?>,
+                                        <?= json_encode($linha["tipo_entrega"] ?? "", JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP); ?>,
+                                        <?= json_encode((float) $linha["total"]); ?>
+                                    )'>
+                                    📄
+                                </button>
                             </td>
+
                         </tr>
+
                         <?php endwhile; ?>
+
                     </table>
                 </div>
             </div>
+
         </div>
     </div>
 </div>
+
 <script src="script.js"></script>
+
+<!-- FECHAMENTO -->
 <div id="fechamento" class="modal_fundo">
     <div class="modal">
+
         <button type="button" class="btn_fechar" onclick="fecharPopuplogin()">×</button>
+
         <table id="tabela_fechamento" align="center">
-            <tr><th>Dinheiro:</th><th>Cartão:</th></tr>
-            <tr><td>R$ <?= number_format($pagamentos['dinheiro'], 2, ',', '.'); ?></td><td>R$ <?= number_format($pagamentos['cartão'], 2, ',', '.'); ?></td></tr>
-            <tr><th>Pix:</th><th>iFood:</th></tr>
-            <tr><td>R$ <?= number_format($pagamentos['pix'], 2, ',', '.'); ?></td><td>R$ <?= number_format($pagamentos['ifood'], 2, ',', '.'); ?></td></tr>
-            <tr><th>Fiado:</th><th>Total:</th></tr>
-            <tr><td>R$ <?= number_format($pagamentos['fiado'], 2, ',', '.'); ?></td><td>R$ <?= number_format($total_periodo, 2, ',', '.'); ?></td></tr>
-            <tr><th colspan="2"><button type="button" class="btn_imprimir" onclick="window.location.href='imprimir_fechamento.php?periodo=<?= urlencode($periodo); ?>'"> Imprimir </button></th></tr>
-        </table>
-    </div>
-</div>
-<div id="editar_pedido" class="modal_fundo">
-    <div class="modal">
-        <button type="button" class="btn_fechar" onclick="fechar_popup_editar()">×</button>
-        <table id="tabela_editar_pedido" align="center">
-            <tr><th>Nº pedido:</th><th id="numero_pedido"></th></tr>
-            <tr><th>Nome:</th><th id="nome"></th></tr>
-            <tr><th>Telefone:</th><th id="telefone"></th></tr>
-            <tr><th colspan="2">Pratos:</th></tr>
-            <tr><th colspan="2"><div id="lista_pratos">Carregando pratos...</div></th></tr>
-            <tr><th>Total:</th><th id="total"></th></tr>
-            <tr><th>Tipo de entrega:</th><th id="tipo_entrega"></th></tr>
             <tr>
-                <td>
-                    <button type="button" class="btn_funcao">
-                        Editar pedido
+                <th>Dinheiro:</th>
+                <th>Cartão:</th>
+            </tr>
+            <tr>
+                <td>R$ <?= number_format($pagamentos['dinheiro'], 2, ',', '.'); ?></td>
+                <td>R$ <?= number_format($pagamentos['cartão'], 2, ',', '.'); ?></td>
+            </tr>
+
+            <tr>
+                <th>Pix:</th>
+                <th>iFood:</th>
+            </tr>
+            <tr>
+                <td>R$ <?= number_format($pagamentos['pix'], 2, ',', '.'); ?></td>
+                <td>R$ <?= number_format($pagamentos['ifood'], 2, ',', '.'); ?></td>
+            </tr>
+
+            <tr>
+                <th>Fiado:</th>
+                <th>Total:</th>
+            </tr>
+            <tr>
+                <td>R$ <?= number_format($pagamentos['fiado'], 2, ',', '.'); ?></td>
+                <td>R$ <?= number_format($total_periodo, 2, ',', '.'); ?></td>
+            </tr>
+
+            <tr>
+                <th colspan="2">
+                    <button
+                        type="button"
+                        class="btn_imprimir"
+                        onclick="window.location.href='imprimir_fechamento.php?periodo=<?= urlencode($periodo); ?>'">
+                        Imprimir
                     </button>
-                </td>
-                <td>
-                    <form method="POST" action="reimprimir_comanda.php">
-                        <input type="hidden" name="id_imprimir" id="id_imprimir" value="">
-                        <button class="btn_funcao" type="submit">Imprimir novamente</button>
-                    </form>
-                </td>
+                </th>
             </tr>
         </table>
     </div>
 </div>
+
+<!-- MODAL DO PEDIDO -->
+<div id="editar_pedido" class="modal_fundo">
+    <div class="modal">
+
+        <button type="button" class="btn_fechar" onclick="fechar_popup_editar()">×</button>
+
+        <table id="tabela_editar_pedido" align="center">
+
+            <tr>
+                <th>Nº pedido:</th>
+                <th id="numero_pedido"></th>
+            </tr>
+
+            <tr>
+                <th>Nome:</th>
+                <th id="nome"></th>
+            </tr>
+
+            <tr>
+                <th>Telefone:</th>
+                <th id="telefone"></th>
+            </tr>
+
+            <tr>
+                <th colspan="2">Pratos:</th>
+            </tr>
+
+            <tr>
+                <th colspan="2">
+                    <div id="lista_pratos">Carregando pratos...</div>
+                </th>
+            </tr>
+
+            <tr>
+                <th>Total:</th>
+                <th id="total"></th>
+            </tr>
+
+            <tr>
+                <th>Tipo de entrega:</th>
+                <th id="tipo_entrega"></th>
+            </tr>
+
+            <tr>
+                <td>
+                    <button
+                        type="button"
+                        class="btn_funcao"
+                        onclick="editarPedido()">
+                        Editar pedido
+                    </button>
+                </td>
+
+                <td>
+                    <form method="POST" action="reimprimir_comanda.php">
+                        <input type="hidden" name="id_imprimir" id="id_imprimir" value="">
+                        <button class="btn_funcao" type="submit">
+                            Imprimir novamente
+                        </button>
+                    </form>
+                </td>
+            </tr>
+
+        </table>
+    </div>
+</div>
+
 <script>
+let pedidoSelecionado = null;
+
 function abrirPopup() {
     document.getElementById("fechamento").style.display = "flex";
 }
+
 function fecharPopuplogin() {
     document.getElementById("fechamento").style.display = "none";
 }
-document.getElementById("fechamento").addEventListener("click", function(event) {
-    if (event.target === this) fecharPopuplogin();
-});
+
 function popup_editar(id_venda, nome, telefone, tipo_entrega, total) {
+
+    pedidoSelecionado = id_venda;
+
     document.getElementById("numero_pedido").textContent = id_venda;
     document.getElementById("id_imprimir").value = id_venda;
     document.getElementById("nome").textContent = nome;
     document.getElementById("telefone").textContent = telefone;
     document.getElementById("tipo_entrega").textContent = tipo_entrega;
+
     const valorTotal = Number(total);
-    document.getElementById("total").textContent = Number.isFinite(valorTotal) ? valorTotal.toLocaleString("pt-BR", {style:"currency", currency:"BRL"}) : "Total indisponível";
+
+    document.getElementById("total").textContent =
+        Number.isFinite(valorTotal)
+        ? valorTotal.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        })
+        : "Total indisponível";
+
     carregarPratos(id_venda);
+
     document.getElementById("editar_pedido").style.display = "flex";
 }
+
+function editarPedido() {
+
+    if (!pedidoSelecionado) {
+        alert("Selecione um pedido.");
+        return;
+    }
+
+    window.location.href =
+        "atualizar_pedido.php?id_venda=" +
+        encodeURIComponent(pedidoSelecionado);
+}
+
 function fechar_popup_editar() {
     document.getElementById("editar_pedido").style.display = "none";
 }
-function imprimirFechamento() {
-    window.print();
-}
+
+document.getElementById("fechamento").addEventListener("click", function(event) {
+    if (event.target === this) fecharPopuplogin();
+});
+
 document.getElementById("editar_pedido").addEventListener("click", function(event) {
     if (event.target === this) fechar_popup_editar();
 });
+
 function carregarPratos(idVenda) {
+
     const lista = document.getElementById("lista_pratos");
     lista.textContent = "Carregando pratos...";
+
     fetch("buscar_itens_pedido.php?id_venda=" + encodeURIComponent(idVenda))
         .then(response => {
-            if (!response.ok) throw new Error("Erro ao consultar os pratos.");
+            if (!response.ok) {
+                throw new Error("Erro ao consultar os pratos.");
+            }
             return response.json();
         })
         .then(itens => {
+
             lista.innerHTML = "";
+
             if (!Array.isArray(itens)) {
                 lista.textContent = itens.erro || "Não foi possível carregar os pratos.";
                 return;
             }
+
             if (itens.length === 0) {
                 lista.textContent = "Nenhum prato encontrado para este pedido.";
                 return;
             }
+
             const tabela = document.createElement("table");
             tabela.classList.add("tabela-pratos");
+
             const thead = document.createElement("thead");
-            thead.innerHTML = "<tr><th>Prato</th><th>Quantidade</th><th>Valor unitário</th><th>Subtotal</th></tr>";
+            thead.innerHTML = `
+                <tr>
+                    <th>Prato</th>
+                    <th>Quantidade</th>
+                    <th>Valor unitário</th>
+                    <th>Subtotal</th>
+                </tr>
+            `;
+
             tabela.appendChild(thead);
 
             const tbody = document.createElement("tbody");
+
             itens.forEach(item => {
 
                 const linha = document.createElement("tr");
 
                 const nome = document.createElement("td");
                 nome.textContent = item.nome ?? "";
-                nome.classList.add("celula");
 
                 const quantidade = document.createElement("td");
                 quantidade.textContent = item.quantidade ?? 0;
-                quantidade.classList.add("celula");
 
                 const valor = document.createElement("td");
-                valor.textContent = "R$ " + Number(item.valor_unitario ?? 0).toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2});
-                valor.classList.add("celula");
+                valor.textContent = "R$ " + Number(item.valor_unitario ?? 0)
+                    .toLocaleString("pt-BR", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
 
                 const subtotal = document.createElement("td");
-                subtotal.textContent = "R$ " + Number(item.subtotal ?? 0).toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2});
-                subtotal.classList.add("celula");
+                subtotal.textContent = "R$ " + Number(item.subtotal ?? 0)
+                    .toLocaleString("pt-BR", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+
                 linha.append(nome, quantidade, valor, subtotal);
                 tbody.appendChild(linha);
             });
+
             tabela.appendChild(tbody);
             lista.appendChild(tabela);
         })
@@ -291,5 +526,6 @@ function carregarPratos(idVenda) {
         });
 }
 </script>
+
 </body>
 </html>
