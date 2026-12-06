@@ -132,25 +132,16 @@ if (!$resultado_quantidade) {
 }
 
 $dados_quantidade = mysqli_fetch_assoc($resultado_quantidade);
-
 $quantidade_entrega = (int) ($dados_quantidade['quantidade_entrega'] ?? 0);
 $quantidade_retirada = (int) ($dados_quantidade['quantidade_retirada'] ?? 0);
-
 ?>
-
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Imprimir Fechamento</title>
-
     <style>
-
         * {
             box-sizing: border-box;
         }
@@ -263,94 +254,67 @@ $quantidade_retirada = (int) ($dados_quantidade['quantidade_retirada'] ?? 0);
                 background: white !important;
             }
         }
-
     </style>
-
 </head>
-
 <body>
-
     <div class="container">
-
-        <h2>Fechamento do Caixa</h2>
-
-        <div class="periodo">
-            Período: <?= htmlspecialchars($titulo_periodo); ?>
-        </div>
-
         <table id="tabela_fechamento">
-
             <tr>
                 <th>Dinheiro:</th>
                 <th>Cartão:</th>
             </tr>
-
             <tr>
                 <td>
                     R$ <?= number_format($pagamentos['dinheiro'], 2, ',', '.'); ?>
                 </td>
-
                 <td>
                     R$ <?= number_format($pagamentos['cartão'], 2, ',', '.'); ?>
                 </td>
             </tr>
-
             <tr>
                 <th>Pix:</th>
                 <th>iFood:</th>
             </tr>
-
             <tr>
                 <td>
                     R$ <?= number_format($pagamentos['pix'], 2, ',', '.'); ?>
                 </td>
-
                 <td>
                     R$ <?= number_format($pagamentos['ifood'], 2, ',', '.'); ?>
                 </td>
             </tr>
-
             <tr>
                 <th>Fiado:</th>
                 <th>Total:</th>
             </tr>
-
             <tr>
                 <td>
                     R$ <?= number_format($pagamentos['fiado'], 2, ',', '.'); ?>
                 </td>
-
                 <td class="total">
                     R$ <?= number_format($total_periodo, 2, ',', '.'); ?>
                 </td>
             </tr>
-
             <!-- QUANTIDADE DE PEDIDOS -->
-
             <tr>
                 <th>Pedidos de entrega:</th>
                 <th>Pedidos de retirada:</th>
             </tr>
-
             <tr>
                 <td class="total">
                     <?= $quantidade_entrega; ?>
                 </td>
-
                 <td class="total">
                     <?= $quantidade_retirada; ?>
                 </td>
             </tr>
-
             <tr>
                 <th colspan="2">
                     Total de pedidos entregues:
                     <?= $quantidade_entrega + $quantidade_retirada; ?>
                 </th>
             </tr>
-
         </table>
-
         <div class="botoes">
 
             <button class="btn_imprimir" onclick="window.print()">
